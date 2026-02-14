@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Para Mirko 💌</title>
+  <style>
+    :root{
+  --bg1:#000000;
+  --bg2:#111111;
+
+  --card:#0f1220cc;
+  --text:#f7f2ff;
+  --muted:#f6e8a6;
+
+
+  --accent:#ffd600;
+  --accent2:#ffae00;
+
+  --shadow: 0 18px 60px rgba(0,0,0,.45);
+  --radius: 22px;
+}
+    *{ box-sizing:border-box; }
+    body{
+  margin:0;
+  min-height:100vh;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  color:var(--text);
+  overflow-x:hidden;
+
+  background:
+    radial-gradient(1200px 700px at 20% 20%, rgba(255, 214, 0, .35), transparent 60%),
+    radial-gradient(900px 600px at 80% 25%, rgba(255, 174, 0, .28), transparent 60%),
+    linear-gradient(160deg, var(--bg1), var(--bg2));
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  padding:28px 16px;
+}
+    .hearts{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+    .heart{
+      position:absolute; bottom:-40px; width:18px; height:18px; transform:rotate(45deg);
+      opacity:.65; animation: floatUp linear infinite; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35));
+    }
+    .heart::before,.heart::after{ content:""; position:absolute; width:18px; height:18px; border-radius:50%; background:inherit; }
+    .heart::before{ left:-9px; top:0; } .heart::after{ left:0; top:-9px; }
+    @keyframes floatUp{ from { transform: translateY(0) rotate(45deg); } to { transform: translateY(-115vh) rotate(45deg); } }
+
+    .wrap{ position:relative; z-index:1; width:min(820px, 100%); }
+    .card{
+      background:var(--card); border:1px solid rgba(255,255,255,.10); border-radius:var(--radius);
+      box-shadow:var(--shadow); backdrop-filter: blur(14px); padding:28px;
+    }
+    .top{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .badge{
+      display:inline-flex; align-items:center; gap:10px; padding:10px 14px; border-radius:999px;
+      background: linear-gradient(90deg, rgba(255,90,165,.18), rgba(124,92,255,.18));
+      border:1px solid rgba(255,255,255,.12); color:var(--muted); font-weight:600; letter-spacing:.2px;
+    }
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+    
+    button{
+      appearance:none; border:none; cursor:pointer; border-radius:999px; padding:10px 14px; color:var(--text);
+      font-weight:700; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.14);
+      transition: transform .12s ease, background .12s ease;
+    }
+    button:hover{ transform: translateY(-1px); background:rgba(255,255,255,.14); }
+    button:active{ transform: translateY(0px); }
+
+    .title{ font-size: clamp(26px, 3.4vw, 38px); line-height:1.15; margin:10px 0 6px; font-weight:900; letter-spacing:-.6px; }
+    .subtitle{ margin:0 0 18px; color:rgba(247,242,255,.78); font-size:15px; line-height:1.5; }
+    .divider{ height:1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); margin:18px 0; }
+
+    .paper{ background: rgba(10,12,22,.45); border:1px solid rgba(255,255,255,.10); border-radius:18px; padding:18px 18px 16px; position:relative; }
+    .paper:before{
+      content:""; position:absolute; inset:-1px; border-radius:18px; pointer-events:none;
+      background: linear-gradient(135deg, rgba(255,90,165,.28), rgba(124,92,255,.18), transparent 70%);
+      opacity:.45; mask: linear-gradient(#000, transparent 75%);
+    }
+    .letter{
+      position:relative; z-index:1; font-size: clamp(16px, 1.8vw, 18px); line-height:1.75;
+      white-space:pre-wrap; min-height: 240px;
+    }
+    .cursor{
+      display:inline-block; width:10px; height:1.1em; transform: translateY(3px);
+      background: linear-gradient(180deg, var(--accent), var(--accent2)); margin-left:2px; border-radius:2px;
+      animation: blink .8s steps(1) infinite;
+    }
+    @keyframes blink{ 50%{ opacity:0; } }
+    .hint{ margin-top:10px; font-size:13px; color:rgba(247,242,255,.62); }
+  </style>
+</head>
+<body>
+  <div class="hearts" aria-hidden="true" id="hearts"></div>
+  <audio id="bgm" preload="auto" loop>
+  <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="top">
+        <div class="badge">💌 Con mucho amor </div>
+        <div class="actions">
+  <button id="replayBtn" type="button">Repetir ✨</button>
+  <button id="speedBtn" type="button" title="Cambia la velocidad">Velocidad: Normal</button>
+  <button id="musicBtn" type="button">Música: Off 🎵</button>
+</div>
+      </div>
+
+      <h1 class="title">Para Mirko, mi cielo 🩷</h1>
+      <p class="subtitle">
+        Aunque estemos lejos, mi amor por ti no sabe de kilómetros.
+      </p>
+
+      <div class="divider"></div>
+
+      <div class="paper">
+        <div class="letter" id="letter" aria-live="polite"></div>
+      </div>
+
+      <div class="hint"></div>
+    </section>
+  </main>
+
+  <script>
+    const BOYFRIEND_NAME = "Mirko";
+    const YOUR_NAME = "Sammi";
+
+    const LETTER_TEXT = `Feliz San Valentín, ${BOYFRIEND_NAME} ❤️
+
+Mi cielo…
+
+Desde el primer momento que escuché tu linda voz, me interesé. Recuerdo bien que estabas haciendo bobadas con mucha gente, y yo dije: “ay, qué voz más linda”. Me puse a buscar entre todos y ubiqué que ibas en un carro, pero no daba con quién eras, rodeado de gente.
+
+Estaba a punto de acercarme a ver quién eras, cuando justo se detuvieron cerca de mi puesto y yo dije: “¿será el destino?”. En serio, cuando dijiste mi nombre fue como si te hubiera atraído con la mente. Me mató de risa que dijeras que me pusiera a “laburar”. Recuerdo exactamente lo que pensé: “lo haré sentir mal por molestarme diciéndole algo bonito”, y fue cuando tiré el “qué bonita voz” por texto.
+
+Cariño, ¡YO NO SOY ASÍ! Realmente sí soy sociable, pero no coqueta… solo que algo me hizo tu voz, que quería llamar tu atención.
+
+Cuando te fui conociendo, me encantó todo de ti: cómo me seguías el juego, cómo te reías, cómo me tratabas. Aunque no lo voy a negar, tuve miedo de soltarme. Tenía ese pensamiento: “es un juego, me está aplicando love bombing y luego me borra; no te hagas ideas”.
+
+Pero con el paso del tiempo me dieron ganas de hacerlo y que pase lo que tenga que pasar, porque lo que yo siento en este momento es algo que de verdad no recuerdo haber sentido.
+
+No sé en qué momento pasó todo tan rápido… pero desde que llegaste a mi vida me cambiaste el ritmo de los días. Hace más de un mes que nos conocemos y ya te siento tan cerca, tan parte de mí. No sabes lo mucho que te amo; de verdad, me haces feliz en cada aspecto desde que te conozco.
+
+A veces me pongo a pensar en tus ojos y me derrito… realmente me gustas muchísimo, y muero por conocerte.
+
+Sé que estamos a distancia, pero me encanta que aun así nos elegimos.
+
+Quiero que siempre me digas lo que te incomoda, lo que sentís, incluso cuando no sea fácil. Me gusta saber que te importo. Me enamoré de tu risa, de tu humor medio turbio que me hace reír incluso cuando no debería, de tu forma tan particular de cantar. Tenés algo que me atrapa y me calma al mismo tiempo.
+
+Tengo tantas ganas de hacer planes con vos… de construir momentos, de conocernos en todos los sentidos, de aprender nuestros tiempos, nuestros gustos, nuestros silencios. Quiero dormir a tu lado, sentir tu respiración cerquita, quedarme tranquila solo por saber que estás ahí.
+
+Se me hace que sos el hombre más educado, inteligente, atractivo y guapo… y simplemente algo en mí me dice que eres tú. Mis pensamientos siempre están en torno a ti. Recordá que desde que yo comencé a amarte no existe nadie más para mí: te doy mi exclusividad, mi amor, mi atención y mi tiempo.
+
+No te tenés que preocupar porque te traicione, porque en mí está escrito que desde el momento que te escogí, todos los demás hombres no me importan; yo solo quiero ser tuya.
+
+Aun con todo, lo nuestro se siente real, fuerte y precioso.
+
+Gracias por cada llamada, por cada plática, por cada risa. Me encanta pasar tiempo contigo: jugar, hablar de todo y de nada, y sentir que contigo puedo ser yo. Eres mi persona favorita y mi lugar seguro, aunque estés lejos.
+
+Muero de ganas de conocerte más: de besarte, de tocarte, de sentir tu piel. De platicar por horas hasta quedarnos dormidos en llamada, de ver películas juntos, de que te vuelvas parte de mi rutina, de mis días, de mi vida.
+
+Te quiero en mis planes, en mis noches, en mis pensamientos cotidianos. Te quiero cerca. Te quiero conmigo.
+
+Hoy solo quiero recordarte algo:
+Te amo muchísimo y te elijo. Hoy, mañana y cada día.
+
+Nunca olvides, cielo: a mí no me importa el resto; solo me importas tú y lo que siento por ti. Cada inseguridad que pudieras tener la disiparé y te haré sentir a gusto; conmigo estás a salvo: yo seré tu lugar seguro.
+
+Con todo mi amor,
+${YOUR_NAME} 🩷`;
+
+    // ====== EFECTO "SE ESCRIBE SOLO" ======
+    const letterEl = document.getElementById("letter");
+    const replayBtn = document.getElementById("replayBtn");
+    const speedBtn  = document.getElementById("speedBtn");
+
+    // ====== MÚSICA ======
+const bgm = document.getElementById("bgm");
+const musicBtn = document.getElementById("musicBtn");
+
+if (bgm) bgm.volume = 0.35; // volumen (0.0 a 1.0)
+
+musicBtn.addEventListener("click", async () => {
+  try {
+    if (!bgm) return;
+
+    if (bgm.paused) {
+      await bgm.play();
+      musicBtn.textContent = "Música: On 🎶";
+    } else {
+      bgm.pause();
+      musicBtn.textContent = "Música: Off 🎵";
+    }
+  } catch (e) {
+    alert("El navegador bloqueó el autoplay. Dale click otra vez 😅");
+  }
+});
+
+
+window.addEventListener("click", async () => {
+  try {
+    if (bgm && bgm.paused) {
+      await bgm.play();
+      musicBtn.textContent = "Música: On 🎶";
+    }
+  } catch {}
+}, { once: true });
+
+    const speeds = [
+      { label: "Lento",   min: 26, max: 60 },
+      { label: "Normal",  min: 14, max: 34 },
+      { label: "Rápido",  min: 6,  max: 16 }
+    ];
+    let speedIndex = 1;
+
+    function randInt(min, max){
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    let typingTimer = null;
+    function typeLetter(text){
+      clearTimeout(typingTimer);
+      letterEl.textContent = "";
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+      letterEl.appendChild(cursor);
+
+      let i = 0;
+      const {min, max} = speeds[speedIndex];
+
+      const step = () => {
+        if (i >= text.length) return;
+
+        cursor.insertAdjacentText("beforebegin", text[i]);
+        i++;
+
+        let delay = randInt(min, max);
+        if (text[i - 1] === "\n") delay += 180;
+        if (text[i - 1] === "," || text[i - 1] === ".") delay += 120;
+
+        typingTimer = setTimeout(step, delay);
+      };
+
+      step();
+    }
+
+    replayBtn.addEventListener("click", () => typeLetter(LETTER_TEXT));
+    speedBtn.addEventListener("click", () => {
+      speedIndex = (speedIndex + 1) % speeds.length;
+      speedBtn.textContent = `Velocidad: ${speeds[speedIndex].label}`;
+    });
+
+    // ====== CORAZONES FLOTANTES ======
+    const hearts = document.getElementById("hearts");
+    const heartColors = [
+    "rgba(255, 0, 0, .95)",      // rojo
+    "rgba(255, 105, 180, .95)",  // rosa fuerte
+    "rgba(255, 182, 193, .92)"   // rosa suave
+    ];
+
+    function spawnHeart(){
+      const h = document.createElement("div");
+      h.className = "heart";
+      const size = randInt(10, 22);
+      h.style.width = size + "px";
+      h.style.height = size + "px";
+      h.style.left = randInt(0, 100) + "vw";
+      h.style.background = heartColors[randInt(0, heartColors.length - 1)];
+      h.style.animationDuration = randInt(7, 14) + "s";
+      h.style.opacity = (Math.random() * 0.35 + 0.35).toFixed(2);
+
+      hearts.appendChild(h);
+      setTimeout(() => h.remove(), 15000);
+    }
+
+    for (let k=0; k<18; k++) setTimeout(spawnHeart, k * 220);
+    setInterval(spawnHeart, 500);
+
+    window.addEventListener("load", () => typeLetter(LETTER_TEXT));
+  </script>
+</body>
+</html>
